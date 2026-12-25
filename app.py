@@ -23,14 +23,12 @@ if fl is not None:
         df = pd.read_excel(fl)
 
 else:
-    # FIX 1: the default file is an Excel file, so it must be read with read_excel
     try:
         df = pd.read_excel("Ecommerce_Dashboard_Dataset.xlsx")
     except FileNotFoundError:
         st.info("Upload a file to begin.")
         st.stop()
 
-# FIX 8: match this dataset's column names to the names used in the dashboard
 df = df.rename(columns={
     "Order_Date": "Order Date",
     "Sub_Category": "Sub-Category",
@@ -50,12 +48,12 @@ with col1:
 with col2:
     date2 = pd.to_datetime(st.date_input("End Date", endDate))
 
-# FIX 6: stop if the start date is after the end date
+
 if date1 > date2:
     st.error("Start Date must be on or before End Date.")
     st.stop()
 
-# FIX 2: include the whole end date (previously the last day was dropped)
+
 df = df[(df["Order Date"] >= date1) & (df["Order Date"] < date2 + pd.Timedelta(days=1))].copy()
 
 st.sidebar.header("Choose your filter: ")
@@ -94,7 +92,6 @@ with col1:
     st.subheader("Category wise Sales")
     fig = px.bar(category_df, x="Category", y="Sales", text=['${:,.2f}'.format(x) for x in category_df["Sales"]],)
     fig.update_traces(textposition="outside") 
-    # FIX 5: width="stretch" replaces use_container_width; invalid height=200 removed
     st.plotly_chart(fig, width="stretch")
 
 with col2:
@@ -161,15 +158,11 @@ with chart2:
 st.subheader(":point_right: Month wise Sub-Category Sales Summary")
 
 with st.expander("Summary_Table"):
-    # FIX 4: use filtered_df so the sidebar filters apply to this table
     df_sample = filtered_df[0:5][["Region", "State", "City", "Category", "Sales", "Profit", "Quantity"]]
     fig = ff.create_table(df_sample, colorscale="Cividis")
     st.plotly_chart(fig, width="stretch")
 
     st.markdown("Month wise sub-Category Table")
-
-    # FIX 3: pivot on month_year (a Period) so months are in date order and
-    # the same month of different years is not added together
     sub_category_Year = pd.pivot_table(
         data=filtered_df,
         values="Sales",
@@ -195,7 +188,6 @@ data1.update_layout(
 st.plotly_chart(data1, width="stretch")
 
 with st.expander("View Data"):
-    # FIX 7: show the first 500 rows with all columns, not an arbitrary column slice
     st.write(filtered_df.head(500).style.background_gradient(cmap="Oranges"))
 
 # Download Filtered DataSet
